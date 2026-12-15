@@ -9,16 +9,12 @@ locals {
   # NOTE: Debugging node group scaling can be done using the GCP cluster logs, we create
   # node groups in 2 node locations, hence why the total amount of node groups.
   # https://console.cloud.google.com/kubernetes/clusters/details/us-central1/compute-cluster/logs/autoscaler_logs?chat=true&inv=1&invt=Abp5KQ&project=mtrx-hub-dev-3of
-  # Only the sizes a KG build needs are enabled (its largest pod requests 128Gi, which fits
-  # n2d-highmem-32). The larger sizes stay scaled to 0 since the litellm-prod incident, Nov 2026.
-  n2d_max_counts = { 8 = 5, 16 = 5, 32 = 5, 48 = 0, 64 = 0, 80 = 0 }
-
   n2d_node_pools = [for size in [8, 16, 32, 48, 64, 80] : {
     name               = "n2d-highmem-${size}-nodes"
     machine_type       = "n2d-highmem-${size}"
     node_locations     = local.default_node_locations
     min_count          = 0
-    max_count          = local.n2d_max_counts[size]
+    max_count          = 0 # Scaled to 0: litellm-prod incident, Nov 2026
     disk_type          = "pd-ssd"
     disk_size_gb       = 200
     enable_gcfs        = true
@@ -54,14 +50,14 @@ locals {
       name               = "management-nodes"
       machine_type       = "n2-standard-16" # 8 vCPUs, 32GB RAM
       node_locations     = "us-central1-c"  # Single location.
-      min_count          = 1                # Single instance, no HA
-      max_count          = 1                # Single instance, no HA
+      min_count          = 0                # Scaled to 0: litellm-prod incident, Nov 2026
+      max_count          = 0                # Scaled to 0: litellm-prod incident, Nov 2026
       local_ssd_count    = 0
       disk_type          = "pd-standard" # Cost-effective for management workloads
       disk_size_gb       = 200
       enable_gcfs        = true
       enable_gvnic       = true
-      initial_node_count = 1
+      initial_node_count = 0
       location_policy    = "ANY"
     }
   ]
