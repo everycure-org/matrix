@@ -1388,6 +1388,57 @@ fabricator.primekg:
           num_rows: '@edges.num_rows'
     num_rows: 100
 
+# Edge-only source: endpoints are sampled from the fabricated RTX-KG2 nodes, since
+# every ARPA-H edge has to connect nodes that another source contributes.
+fabricator.arpa:
+  edges:
+    num_rows: 30
+    columns:
+      subject:
+        type: copy_column
+        source_column: kg_nodes.id
+        sample:
+          num_rows: "@edges.num_rows"
+          seed: 71
+      object:
+        type: copy_column
+        source_column: kg_nodes.id
+        sample:
+          num_rows: "@edges.num_rows"
+          seed: 72
+      predicate:
+        type: generate_values
+        sample_values:
+          - biolink:directly_physically_interacts_with
+          - biolink:treats_or_applied_or_studied_to_treat
+      knowledge_level:
+        type: generate_values
+        sample_values:
+          - prediction
+          - statistical_association
+      agent_type:
+        type: generate_values
+        sample_values:
+          - computational_model
+          - manual_agent
+      primary_knowledge_source:
+        type: generate_values
+        sample_values:
+          - psichic_binding_prediction
+          - claims_off_label_utilization
+      primary_knowledge_sources:
+        type: generate_random_arrays
+        length: 1
+        sample_values:
+          - psichic_binding_prediction
+          - claims_off_label_utilization
+      upstream_data_source:
+        type: generate_random_arrays
+        length: 1
+        sample_values:
+          - arpa_insilico
+          - arpa_rwe
+
 fabricator.ec_medical_kg:
   nodes:
     num_rows: 30

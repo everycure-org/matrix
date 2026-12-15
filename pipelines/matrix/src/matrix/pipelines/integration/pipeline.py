@@ -167,10 +167,13 @@ def create_pipeline(**kwargs) -> Pipeline:
                         "params:integration.deduplication.retrieve_most_specific_category",
                         "integration.int.core_node_mapping",
                         "integration.prm.unified_edges",
+                        # Sources without nodes of their own only derive an id list from their edges
+                        # to drive normalization. Unifying those would add attribute-less nodes, so
+                        # their edge endpoints have to come from the other sources instead.
                         *[
                             f"integration.int.{source['name']}.nodes.norm@spark"
                             for source in settings.DYNAMIC_PIPELINES_MAPPING().get("integration")
-                            if source.get("integrate_in_kg", True)
+                            if source.get("integrate_in_kg", True) and source.get("has_nodes", True)
                         ],
                     ],
                     outputs="integration.prm.unified_nodes",
