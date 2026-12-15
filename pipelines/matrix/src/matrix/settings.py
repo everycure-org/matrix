@@ -54,6 +54,7 @@ DYNAMIC_PIPELINES_MAPPING = lambda: disable_private_datasets(
                 {"name": "embiology", "integrate_in_kg": True, "is_private": True},
                 {"name": "robokop", "integrate_in_kg": True, "is_private": False, "validate": True},
                 {"name": "primekg", "integrate_in_kg": True, "is_private": False, "validate": True},
+                {"name": "arpa", "integrate_in_kg": True, "is_private": False, "has_nodes": False},
                 {"name": "drug_list", "integrate_in_kg": False, "has_edges": False, "is_core": True},
                 {"name": "disease_list", "integrate_in_kg": False, "has_edges": False, "is_core": True},
                 {

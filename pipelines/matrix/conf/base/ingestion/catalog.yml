@@ -196,6 +196,22 @@ ingestion.int.ec_medical_team.edges:
   filepath: ${globals:paths.ingestion}/int/ec_medical_team/translator/${globals:data_sources.ec_medical_team.version}/edges_conflated_raw
 
 # -------------------------------------------------------------------------
+# ARPA-H edge list (subtasks 7.1 RWE and 7.2 in-silico binding predictions)
+# -------------------------------------------------------------------------
+
+ingestion.raw.arpa.edges@pandas:
+  <<: [*_layer_raw, *_pandas_parquet]
+  filepath: ${globals:paths.raw}/arpa/${globals:data_sources.arpa.version}/edges.parquet
+
+ingestion.raw.arpa.edges@spark:
+  <<: [*_layer_raw, *_spark_parquet]
+  filepath: ${globals:paths.raw}/arpa/${globals:data_sources.arpa.version}/edges.parquet
+
+ingestion.int.arpa.edges:
+  <<: [*_spark_parquet, *_layer_int]
+  filepath: ${globals:paths.ingestion}/int/arpa/${globals:data_sources.arpa.version}/edges
+
+# -------------------------------------------------------------------------
 # EveryCure Clinical trials
 # ------------------------------------------------------------------------- 
 

@@ -266,6 +266,17 @@ def create_pipeline(**kwargs) -> Pipeline:
             ),
             node(
                 func=fabricate_datasets,
+                inputs={
+                    "fabrication_params": "params:fabricator.arpa",
+                    "kg_nodes": "ingestion.raw.rtx_kg2.nodes@pandas",
+                },
+                outputs={
+                    "edges": "ingestion.raw.arpa.edges@pandas",
+                },
+                name="fabricate_arpa_datasets",
+            ),
+            node(
+                func=fabricate_datasets,
                 inputs={"fabrication_params": "params:fabricator.ec_medical_kg"},
                 outputs={
                     "nodes": "ingestion.raw.ec_medical_team.nodes@pandas",

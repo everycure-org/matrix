@@ -30,6 +30,11 @@ integration:
       transformer:
         _object: matrix.pipelines.integration.transformers.medical.MedicalTransformer
         version: ${globals:data_sources.ec_medical_team.version}
+    arpa:
+      name: arpa
+      transformer:
+        _object: matrix.pipelines.integration.transformers.arpa.ArpaTransformer
+        version: ${globals:data_sources.arpa.version}
     ec_clinical_trials:
       name: ec_clinical_trials
       transformer:
