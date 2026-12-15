@@ -11,7 +11,6 @@ https://docs.kedro.org/en/stable/kedro_project_setup/settings.html.
 import os
 
 from kedro.config import OmegaConfigLoader  # noqa: E402
-from kedro_mlflow.framework.hooks import MlflowHook
 
 import matrix.hooks as matrix_hooks
 from matrix.utils.hook_utilities import (
@@ -24,8 +23,8 @@ from .resolvers import cast_to_int, env, if_null, merge_dicts
 
 hooks = {
     "node_timer": matrix_hooks.NodeTimerHooks(),
-    "mlflow": MlflowHook(),
-    "mlflow_kedro": matrix_hooks.MLFlowHooks(),
+    # MLflow tracking is off for this release: the build only adds edges to an existing KG and
+    # the MLflow server is scaled down, so the MLflow hooks are not registered.
     "spark": matrix_hooks.SparkHooks(),
     "release": matrix_hooks.ReleaseInfoHooks(),
 }

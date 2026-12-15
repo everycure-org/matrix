@@ -27,10 +27,8 @@ load_environment_variables()
 from matrix_auth.authentication import get_user_account_creds
 from matrix_mlflow_utils.mlflow_utils import (
     DeletedExperimentExistsWithName,
-    ExperimentNotFound,
     archive_runs_and_experiments,
     create_mlflow_experiment,
-    get_experiment_id_from_name,
     rename_soft_deleted_experiment,
 )
 
@@ -39,7 +37,6 @@ from matrix.git_utils import (
     abort_if_intermediate_release,
     get_changed_git_files,
     get_current_git_branch,
-    get_current_git_sha,
     git_tag_exists,
     has_legal_branch_name,
     has_unpushed_commits,
@@ -76,14 +73,6 @@ def get_user_account_token() -> str:
 @click.group()
 def experiment() -> None:
     _validate_env_vars_for_private_data()
-    if os.getenv("GITHUB_ACTIONS") and os.getenv("GCP_TOKEN"):
-        # Running in GitHub Actions, get the IAP token of service acccount from the secrets
-        click.echo("Running in GitHub Actions, using service account IAP token")
-        token = os.getenv("GCP_TOKEN")
-    else:
-        # Running locally, get the IAP token of user account
-        token = get_user_account_token()
-    configure_mlflow_tracking(token)
 
 
 @experiment.command()
@@ -171,34 +160,16 @@ def run(
     if not release_version and pipeline != "run_comparison":
         release_version = click.prompt("Please specify a release version", type=str)
 
-    if not experiment_name:
-        current_branch = get_current_git_branch()
-        sanitized_branch_name = re.sub(r"[^a-zA-Z0-9-]", "-", current_branch)
-        if headless or click.confirm(
-            f"Would you like to use the current branch '{sanitized_branch_name}' as the experiment name?"
-        ):
-            experiment_name = sanitized_branch_name
-        else:
-            experiment_name = click.prompt("Please enter a name for your experiment", type=str)
-
-    try:
-        experiment_id = get_experiment_id_from_name(experiment_name=experiment_name)
-    except ExperimentNotFound:
-        if not headless:
-            click.confirm(
-                f"Experiment '{experiment_name}' not found, would you like to create a new experiment?", abort=True
-            )
-        experiment_id = ctx.invoke(create, experiment_name=experiment_name)
-
     if not run_name:
         run_name = click.prompt("Please define a name for your run")
 
     if not headless:
-        click.confirm(f"Start a new run '{run_name}' on experiment '{experiment_name}', is that correct?", abort=True)
+        click.confirm(f"Start a new run '{run_name}', is that correct?", abort=True)
 
-    run = mlflow.start_run(run_name=run_name, experiment_id=experiment_id)
-    mlflow.set_tag("created_by", username)
-    mlflow_run_id = run.info.run_id
+    # MLflow tracking is off for this release, so no experiment or run is created. The workflow
+    # template still expects both parameters.
+    experiment_id = 0
+    mlflow_run_id = ""
 
     if not quiet:
         log.setLevel(logging.DEBUG)
@@ -260,15 +231,7 @@ def run(
         from_run=from_run,
     )
 
-    # construct description for mlflow run which we'll use to add some useful links
-    description = f"""
-- [Argo Workflow]({argo_url})
-- [Codebase](https://github.com/everycure-org/matrix/tree/{get_current_git_sha()})
-    """
-
-    # see https://stackoverflow.com/questions/73320708/set-run-description-programmatically-in-mlflow
-    # or https://mlflow.org/docs/latest/api_reference/python_api/mlflow.html
-    mlflow.set_tag("mlflow.note.content", description)
+    click.echo(f"Argo Workflow: {argo_url}")
 
 
 @experiment.command()
@@ -464,7 +427,6 @@ def summarize_submission(
     console.print(
         Panel.fit(
             f"[bold green]About to submit workflow:[/bold green]\n"
-            f"MLFlow Experiment: {mlflow.get_tracking_uri()}/#/experiments/{experiment_id}\n"
             f"Run Name: {run_name}\n"
             f"Namespace: {namespace}\n"
             f"Pipeline: {pipeline}\n"

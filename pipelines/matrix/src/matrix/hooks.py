@@ -297,14 +297,6 @@ class ReleaseInfoHooks:
         tmpl = f"[{normalizer.version()}]({normalizer.endpoint})"
         return tmpl
 
-    @staticmethod
-    def build_mlflow_link() -> str:
-        run_id = ReleaseInfoHooks._kedro_context.mlflow.tracking.run.id
-        experiment_name = ReleaseInfoHooks._kedro_context.mlflow.tracking.experiment.name
-        experiment_id = mlflow.get_experiment_by_name(experiment_name).experiment_id
-        tmpl = f"https://mlflow.platform.dev.everycure.org/#/experiments/{experiment_id}/runs/{run_id}"
-        return tmpl
-
     @classmethod
     def extract_used_dataset_names(cls) -> list:
         # Using lazy import to prevent circular import error
@@ -327,7 +319,6 @@ class ReleaseInfoHooks:
             "Datasets": global_datasets,
             "BigQuery": ReleaseInfoHooks.build_bigquery_link(),
             "KG dashboard": ReleaseInfoHooks.build_kg_dashboard_link(),
-            "MLFlow": ReleaseInfoHooks.build_mlflow_link(),
             "Code": ReleaseInfoHooks.build_code_link(),
             "NodeNorm Endpoint": ReleaseInfoHooks.build_nodenorm_link(),
         }
