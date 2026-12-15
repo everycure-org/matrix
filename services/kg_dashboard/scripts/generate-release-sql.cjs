@@ -95,10 +95,15 @@ async function discoverReleases(bigquery, projectId, currentReleaseVersion) {
   const query = `
     SELECT
       schema_name as dataset_id,
-      REGEXP_EXTRACT(schema_name, r'^release_(v[0-9]+_[0-9]+_[0-9]+)$') as bq_version,
-      REPLACE(REGEXP_EXTRACT(schema_name, r'^release_(v[0-9]+_[0-9]+_[0-9]+)$'), '_', '.') as semantic_version
+      REGEXP_EXTRACT(schema_name, r'^release_(v[0-9]+_[0-9]+_[0-9]+(?:_[a-z0-9]+)?)$') as bq_version,
+      -- BigQuery dataset names cannot hold "." or "-", so "v0.15.1-arpa" is stored as "v0_15_1_arpa"
+      REGEXP_REPLACE(
+        REPLACE(REGEXP_EXTRACT(schema_name, r'^release_(v[0-9]+_[0-9]+_[0-9]+)'), '_', '.')
+          || IFNULL(REGEXP_EXTRACT(schema_name, r'^release_v[0-9]+_[0-9]+_[0-9]+(_[a-z0-9]+)$'), ''),
+        r'_', '-'
+      ) as semantic_version
     FROM \`${projectId}.INFORMATION_SCHEMA.SCHEMATA\`
-    WHERE REGEXP_CONTAINS(schema_name, r'^release_v[0-9]+_[0-9]+_[0-9]+$')
+    WHERE REGEXP_CONTAINS(schema_name, r'^release_v[0-9]+_[0-9]+_[0-9]+(_[a-z0-9]+)?$')
     ORDER BY schema_name
   `;
 

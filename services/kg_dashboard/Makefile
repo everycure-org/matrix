@@ -12,7 +12,8 @@ BENCHMARK_VERSION ?= v0.11.3
 
 
 export EVIDENCE_VAR__release_version := $(RELEASE_VERSION)
-export EVIDENCE_VAR__bq_release_version := $(subst .,_,$(RELEASE_VERSION))
+# BigQuery dataset names cannot hold "." or "-"
+export EVIDENCE_VAR__bq_release_version := $(subst -,_,$(subst .,_,$(RELEASE_VERSION)))
 export VITE_release_version := $(RELEASE_VERSION)
 
 # Previous release comparison is now handled via release_trends.sql

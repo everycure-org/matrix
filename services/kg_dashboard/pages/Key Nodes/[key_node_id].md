@@ -7,7 +7,7 @@ SELECT * FROM bq.key_nodes_stats WHERE id = '${params.key_node_id}'
 ```sql key_node_aggregate
 SELECT * FROM bq.key_nodes_release_aggregate
 WHERE key_node_id = '${params.key_node_id}'
-  AND bq_version = '${import.meta.env.VITE_release_version?.replace(/\./g, '_')}'
+  AND bq_version = '${import.meta.env.VITE_release_version?.replace(/[.-]/g, '_')}'
 ```
 
 ```sql key_node_category_summary
@@ -54,8 +54,8 @@ SELECT * FROM bq.key_nodes_source_breakdown WHERE key_node_id = '${params.key_no
 <script>
   import KeyNodeChordDashboard from '../../_components/KeyNodeChordDashboard.svelte';
 
-  const current_release_bq_version = import.meta.env.VITE_release_version?.replace(/\./g, '_') || 'v0_10_4';
-  const benchmark_bq_version = import.meta.env.VITE_benchmark_version?.replace(/\./g, '_') || 'v0_10_2';
+  const current_release_bq_version = import.meta.env.VITE_release_version?.replace(/[.-]/g, '_') || 'v0_10_4';
+  const benchmark_bq_version = import.meta.env.VITE_benchmark_version?.replace(/[.-]/g, '_') || 'v0_10_2';
   const benchmark_semantic_version = import.meta.env.VITE_benchmark_version || 'v0.10.2';
 
   // Filter release trends data in JavaScript
