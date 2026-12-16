@@ -17,7 +17,6 @@ MATRIX is structured as a **monorepo with multiple packages** using **uv** for d
   - `matrix-auth/` - Authentication and environment utilities
   - `matrix-fabricator/` - Data fabrication and generation tools  
   - `matrix-gcp-datasets/` - GCP integration and Spark utilities
-  - `matrix-mlflow-utils/` - MLflow integration and metric utilities
   - Each lib has its own `pyproject.toml` and is managed as a separate package
 - **`infra/`** - Infrastructure as Code configuration
 - **`docs/`** - Documentation generation (also has its own `pyproject.toml`)

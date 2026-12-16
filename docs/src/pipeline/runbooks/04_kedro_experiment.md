@@ -12,53 +12,28 @@ We use kedro as our data pipeline framework. For a kedro intro please see [kedro
 
 Running an experiment is done by running the `kedro experiment run` command.
 
-
-!!! info
-    This command replaces `kedro submit`. All the existing paramaters are the same, but there is now a new `--experiment-name` parameter.
-
 Example:
 ```bash
-kedro experiment run --pipeline=embeddings --release-version v0.2.7 --environment=cloud --experiment-name=af-test-gcs-5 --run-name=run-1
+kedro experiment run --pipeline=embeddings --release-version v0.2.7 --environment=cloud --username=<your_name> --run-name=run-1
 ```
 
 When you run this:
 
-* If an `--experiment-name` is provided, it will use this. Otherwise, it will attempt to use the current branch name, without the `experiment/` prefix. 
-* Next, it will look up this experiment name in MLFlow. If it doesn't exist, it will create a new experiment with this name.
-* If you have not defined a `--run-name`, you will be prompted to enter one.
-* Then, it will submit the pipeline directly to the cluster using Argo Workflows.
-* All runs are logged in MLFlow under the experiment name provided.
+* If you have not defined a `--release-version`, you will be prompted to enter one.
+* If you have not defined a `--run-name`, you will be prompted to enter one. A random suffix is appended to the name, so every submission gets a unique run name.
+* Then, it will build the docker image and submit the pipeline directly to the cluster using Argo Workflows. You will receive a link to the workflow in the Argo UI.
+* Run outputs such as embeddings, models, metrics, plots and report tables are written to GCS under the release folder, in `runs/<run_name>/datasets/`.
 
 
 
-### How to create an experiment
+### How to retry a run
 
-It is possible to create an experiment from `kedro experiment run`, as shown above. Alternatively, you can create an experiment without submitting anything using the `kedro experiment create` command.
+If a workflow failed and you fixed the cause in the code, you can rebuild the image and retry the existing workflow using the `kedro experiment retry` command.
 
 ```bash
-kedro experiment create --experiment-name={EXPERIMENT_NAME}
+kedro experiment retry --run-name={RUN_NAME}
 ```
 
-* If an `experiment-name` is provided, it will use this name.
-* If no `experiment-name` is provided:  
-    * If the branch name starts with `experiment/` it will use the branch name exlcuding the `experiment/` prefix.
-    * Otherwise it will prompt you to enter an experiment name.
-* It will then attempt to create an experiment in MLFlow with this name. 
-    * If no experiment with this name exists, it will create a new experiment and return the experiment id.
-    * If an active experiment with this name already exists, it will error.
-    * If a _deleted_ experiment with this name exists, it will prompt you to confirm that you want to rename the deleted experiment and proceed with this name. (See more below)
-
-
-!!! info "Re-use or delete experiments"
-    MLFlow does not allow you to re-use experiment names, even if the previous experiment has been deleted.
-    [This deletion](https://mlflow.org/docs/latest/python_api/mlflow.client.html#mlflow.client.MlflowClient.delete_experiment) is a soft-delete, not a permanent deletion. Experiment names can not be reused, unless the deleted experiment is permanently deleted by a database admin.
-    As a workaround, if users want to re-use an experiment name after it has been deleted, we append a `deleted-` prefix and a random suffix to the deleted experiment name.
-
-
-### Common errors
-
-```
-ERROR: No such file or directory: 'conf/local//oauth_client_secret.txt'  
-```
-
-Make sure to run `make fetch_secrets` first.
+* It reads the workflow from the cluster (or from `--workflow-file` if provided).
+* It rebuilds the docker image from your current codebase under a new tag.
+* It then calls `argo retry` for the workflow with the new image. Add `--watch` to follow the workflow afterwards.

@@ -112,10 +112,6 @@ run_name: ${oc.env:RUN_NAME}
 gcs_bucket: gs://${oc.env:GCP_BUCKET}
 gcp_project: ${oc.env:GCP_PROJECT_ID}
 
-# NOTE: MLflow does not like "new options" in the mlflow.yml
-# due to schema validation. Will make PR.
-mlflow_artifact_root: ${gcs_bucket}/runs/${run_name}/mlflow
-
 paths:
   # hard coded against our central data location for raw
   raw: gs://mtrx-us-central1-hub-dev-storage/kedro/data/01_raw
@@ -176,14 +172,14 @@ Now, we will look at how this pipeline can be executed.
 
 `Matrix` pipelines were intended as environment-agnostic, and can be executed locally or in the cloud.
 In this section, we will look at how to execute those pipelines in both environments.
-It should be added that most pipelines rely on additional services being present (eg. MLFlow, Neo4j) and will most likely fail if triggered directly, via `kedro run`.
+It should be added that most pipelines rely on additional services being present (eg. Neo4j) and will most likely fail if triggered directly, via `kedro run`.
 
 ## Local
 ### via Makefile & Docker
 
 To execute this pipeline locally, Data Scientist Dominic would follow steps similar to the ones outlined in the [Local Setup guide](../../first_steps/local-setup.md)
 
-However, this pipeline does not have dependencies on any external services, such as Neo4j or MLFlow. Therefore, it can be executed directly via the `kedro` CLI interface.
+However, this pipeline does not have dependencies on any external services, such as Neo4j. Therefore, it can be executed directly via the `kedro` CLI interface.
 
 ```bash
 kedro run -e cloud -p ingestion

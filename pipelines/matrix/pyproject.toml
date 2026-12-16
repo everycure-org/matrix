@@ -34,7 +34,6 @@ dependencies = [
     "matrix-auth",
     "matrix-gcp-datasets",
     "matrix-io-utils",
-    "matrix-mlflow-utils",
     "matrix-fabricator",
     "matrix-inject",
     "matrix-pandera",
@@ -59,7 +58,6 @@ dependencies = [
     "langchain",
     "langchain-openai",
     "matplotlib",
-    "mlflow==2.20.3",
     "neo4j>=5.5.0",
     "notebook",
     "numpy==1.25.2", # fabricator pipeline fails on 1.26.4

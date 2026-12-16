@@ -79,11 +79,8 @@ _kg_dataset: &_kg_dataset
 #       - is_known_negative
 
 # "inference.reporting.visualisations":
-#   type: kedro_mlflow.io.artifacts.MlflowArtifactDataset
-#   artifact_path: "histogram"
-#   dataset:
-#     type: matplotlib.MatplotlibDataset
-#     filepath: ${globals:paths.tmp}/reporting/histogram_plot.png  
+#   type: matplotlib.MatplotlibDataset
+#   filepath: ${globals:paths.tmp}/reporting/histogram_plot.png
 
 # inference.feat.nodes@spark:
 #   <<: *_spark_parquet

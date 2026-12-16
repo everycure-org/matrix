@@ -6,7 +6,7 @@ It manages the process of obtaining and refreshing IAP tokens by:
 1. Prompting users to authenticate via browser-based Google login
 2. Handling the OAuth2 callback to receive authorization codes
 3. Exchanging codes for access tokens
-4. Storing credentials for future use with MLFlow and other IAP-protected services
+4. Storing credentials for future use with IAP-protected services
 
 
 Typical usage:

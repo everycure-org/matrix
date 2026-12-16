@@ -131,7 +131,7 @@ def aggregate_metrics(aggregation_functions: List[Dict], *metrics) -> Dict:
 
 
 def reduce_aggregated_results(aggregated_results: dict, aggregation_function_names: list) -> dict:
-    """Reduce the aggregated results to a simpler format for MLFlow readout.
+    """Reduce the aggregated results to a simpler format for readout.
 
     Args:
         aggregated_results: Aggregated results to reduce.
@@ -246,7 +246,7 @@ def calculate_rank_commonality(ranking_output: dict, commonality_output: dict) -
     Returns:
         rank commonality output
     """
-    # clean MLFlow names; if running in base, the names remain unchanged
+    # strip the metric prefixes, if present
     commonality_output = {k.split("stability_overlap_")[-1]: v for k, v in commonality_output.items()}
     ranking_output = {k.split("stability_ranking_")[-1]: v for k, v in ranking_output.items()}
     # calculate

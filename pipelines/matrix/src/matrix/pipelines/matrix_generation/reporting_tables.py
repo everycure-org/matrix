@@ -28,7 +28,7 @@ class ReportingTableGenerator(abc.ABC):
     ) -> pd.DataFrame:
         """Generate a table.
 
-        This output is a pandas dataframe for easy-to-view output in MLFlow.
+        This output is a pandas dataframe for easy-to-view output.
 
         Args:
             sorted_matrix_df: DataFrame containing the sorted matrix

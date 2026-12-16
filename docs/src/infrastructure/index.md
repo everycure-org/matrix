@@ -187,11 +187,7 @@ They provide us with the essentials:
 
 ### [MLFlow](https://mlflow.platform.dev.everycure.org)
 
-Our Kedro pipeline integrates directly with MLflow using the [kedro-mlflow](https://github.com/Galileo-Galilei/kedro-mlflow) plugin. We're using MLflow to track pipeline runs and make them comparable, organize all our runs, track the parameters used for each run, and compare run performances. This integration makes it easy to dig into what data and parameters lead to which results.
-
-Furthermore, MLflow allows us to store and version machine learning models, facilitating model deployment and serving. It enables collaboration among team members by providing a centralized platform for experiment tracking. The plugin automates the logging of metrics, parameters, and artifacts during pipeline execution, which is crucial for maintaining a comprehensive record of our machine learning experiments.
-
-MLflow also offers customizable dashboards and plots for visualizing results, supporting reproducibility by capturing the entire ML lifecycle. This integration streamlines our workflow and enables us to make data-driven decisions more efficiently, aligning perfectly with our goal of maintaining a fast learning loop and open scientific method.
+The Kedro pipeline does not depend on the MLflow tracking server: metrics, plots and report tables of pipeline runs are stored as files in GCS, next to the other outputs of each run.
 
 ### Orchard Data Access Integration
 
@@ -217,7 +213,7 @@ GitHub Actions plays a crucial role in our CI/CD pipeline, automating various as
 * **Build and Test**: Automatically builds and tests our pipeline images, ensuring code quality and functionality before deployment.
 * **Documentation Deployment**: Handles the deployment of our documentation.
 * **Release Management**: [Ongoing work] Creates releases of our codebase, allowing us to regularly communicate key changes to our developers and stakeholders.
-* **Automated Pipeline Execution**: [Next up] We will automatically execute a pipeline run for each release, storing named and versioned results in MLflow, BigQuery, and our Neo4J instance. This automation will enhance our ability to track and compare results across different versions of our pipeline.
+* **Automated Pipeline Execution**: [Next up] We will automatically execute a pipeline run for each release, storing named and versioned results in GCS, BigQuery, and our Neo4J instance. This automation will enhance our ability to track and compare results across different versions of our pipeline.
 
 ### Terraform/Terragrunt
 

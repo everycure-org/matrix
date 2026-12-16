@@ -68,7 +68,6 @@ To run pipelines in production (with private datasets), your `.env` file should 
 ```bash
 RUNTIME_GCP_PROJECT_ID=mtrx-hub-prod-sms
 RUNTIME_GCP_BUCKET=mtrx-us-central1-hub-prod-storage
-MLFLOW_URL=https://mlflow.platform.prod.everycure.org/
 ARGO_PLATFORM_URL=https://argo.platform.prod.everycure.org
 GOOGLE_APPLICATION_CREDENTIALS=/Users/<YOUR_USERNAME>/.config/gcloud/application_default_credentials.json
 INCLUDE_PRIVATE_DATASETS=1

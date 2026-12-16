@@ -9,57 +9,38 @@ In the first onboarding section you were shown how to run the pipeline with a fa
 Running an experiment in the Matrix Project is done by running the `kedro experiment run` command.
 
 !!! info
-This command replaces `kedro submit`. All the existing paramaters are the same, but there is now a new `--experiment-name` parameter. Note that `Kedro Experiment` is our custom extension of kedro
+    Note that `kedro experiment` is our custom extension of kedro.
 
 Example:
 
 ```bash
-kedro experiment run --pipeline=embeddings --release-version v0.2.7 --environment=cloud --experiment-name=af-test-gcs-5 --run-name=run-1
+kedro experiment run --pipeline=embeddings --release-version v0.2.7 --environment=cloud --username=<your_name> --run-name=run-1
 ```
 
 When you run this:
 
-- If an `--experiment-name` is provided, it will use this as an experiment name for MLFlow experiment. Otherwise, it will attempt to use the current branch name, without the `experiment/` prefix.
-- Next, it will look up this experiment name in MLFlow. If it doesn't exist, it will create a new experiment with this name.
-- If you have not defined a `--run-name`, you will be prompted to enter one.
+- If you have not defined a `--release-version`, you will be prompted to enter one.
+- If you have not defined a `--run-name`, you will be prompted to enter one. A random suffix is appended to the name, so every submission gets a unique run name.
 - Then, docker containerizes your codebase and pushes it to GCP Artifact Registry
 - Next step is to create an Argo Workflow Template which is filled with kedro pipeline specifications and computational resources (this allows many nodes to run in parallel in argo).
 - Argo Workflow is then submitted to the kubernetes cluster and you will receive a link where you can follow your experiment.
-- All runs are logged in MLFlow under the experiment name provided. This is where you can check your parameters and Outpus
+- Run outputs such as embeddings, models, metrics, plots and report tables are written to GCS under the release folder, in `runs/<run_name>/datasets/`. This is where you can check your results.
 
-### How to create an experiment
+### Useful options
 
-It is possible to create an experiment from `kedro experiment run`, as shown above. Alternatively, you can create an experiment without submitting anything using the `kedro experiment create` command.
+- `--dry-run` builds and lints the Argo Workflow Template without building the image or submitting anything.
+- `--from-nodes` and `--nodes` restrict the run to a part of the pipeline.
+- `--from-run` reads the inputs from the datasets of another run and writes the outputs to the new run.
+- `--is-test` writes to the test folder instead of the release folder.
+- `--headless` skips all confirmation prompts.
+
+### How to retry a run
+
+If a workflow failed and you fixed the cause in the code, you can rebuild the image and retry the existing workflow with the `kedro experiment retry` command.
 
 ```bash
-kedro experiment create --experiment-name={EXPERIMENT_NAME}
+kedro experiment retry --run-name={RUN_NAME}
 ```
-
-- If an `experiment-name` is provided, it will use this name.
-- If no `experiment-name` is provided:
-  - If the branch name starts with `experiment/` it will use the branch name exlcuding the `experiment/` prefix.
-  - Otherwise it will prompt you to enter an experiment name.
-- It will then attempt to create an experiment in MLFlow with this name.
-  - If no experiment with this name exists, it will create a new experiment and return the experiment id.
-  - If an active experiment with this name already exists, it will error.
-  - If a _deleted_ experiment with this name exists, it will prompt you to confirm that you want to rename the deleted experiment and proceed with this name. (See more below)
-
-!!! info "Re-use or delete experiments"
-MLFlow does not allow you to re-use experiment names, even if the previous experiment has been deleted.
-[This deletion](https://mlflow.org/docs/latest/python_api/mlflow.client.html#mlflow.client.MlflowClient.delete_experiment) is a soft-delete, not a permanent deletion. Experiment names can not be reused, unless the deleted experiment is permanently deleted by a database admin.
-As a workaround, if users want to re-use an experiment name after it has been deleted, we append a `deleted-` prefix and a random suffix to the deleted experiment name.
-
-!!! Error
-If you encounter
-`     ERROR: No such file or directory: 'conf/local//oauth_client_secret.txt'  
-    `
-Make sure to run `make fetch_secrets` first.
-
-!!! Error "MLflow authentication required"
-If you encounter
-`     RestException: INTERNAL_ERROR: Response: {'detail': 'Authentication required'}
-    `
-The MLflow tracking server only accepts HTTP Basic Auth; bearer tokens (including tokens generated from the MLflow user page) are rejected. Set `MLFLOW_TRACKING_USERNAME` and `MLFLOW_TRACKING_PASSWORD` in your `.env` file instead.
 
 Note that running the pipeline with real data requires a lot of time. If you want to check if your pipeline will even work (e.g. let's assume you developed a new feature which works with fabricated data but you are unsure about real data) you can test it using `sample` environment as described in [first steps section](./../first_steps/environments_overview.md)
 

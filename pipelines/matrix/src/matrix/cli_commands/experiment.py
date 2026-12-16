@@ -8,7 +8,6 @@ from pathlib import Path
 from typing import List, Optional
 
 import click
-import mlflow
 from kedro.framework.cli.utils import split_string
 from kedro.framework.project import pipelines as kedro_pipelines
 from kedro.framework.startup import bootstrap_project
@@ -24,22 +23,10 @@ from matrix.utils.environment import load_environment_variables
 # Load environment variables from .env.defaults and .env
 load_environment_variables()
 
-from matrix_auth.authentication import get_user_account_creds
-from matrix_mlflow_utils.mlflow_utils import (
-    DeletedExperimentExistsWithName,
-    ExperimentNotFound,
-    archive_runs_and_experiments,
-    create_mlflow_experiment,
-    get_experiment_id_from_name,
-    rename_soft_deleted_experiment,
-)
-
 from matrix.git_utils import (
     BRANCH_NAME_REGEX,
     abort_if_intermediate_release,
     get_changed_git_files,
-    get_current_git_branch,
-    get_current_git_sha,
     git_tag_exists,
     has_legal_branch_name,
     has_unpushed_commits,
@@ -57,80 +44,10 @@ logging.basicConfig(
 log = logging.getLogger("rich")
 console = Console()
 
-EXPERIMENT_BRANCH_PREFIX = "experiment/"
-
-
-def configure_mlflow_tracking(token: Optional[str] = None) -> None:
-    mlflow.set_tracking_uri(os.environ["MLFLOW_URL"])
-    if token:
-        os.environ["MLFLOW_TRACKING_TOKEN"] = token
-
-
-def get_user_account_token() -> str:
-    try:
-        return get_user_account_creds().id_token
-    except FileNotFoundError as e:
-        click.secho("Error getting IAP token. Please run `make fetch_secrets` first", fg="yellow", bold=True)
-        raise
-
 
 @click.group()
 def experiment() -> None:
     _validate_env_vars_for_private_data()
-    if os.getenv("MLFLOW_TRACKING_USERNAME") and os.getenv("MLFLOW_TRACKING_PASSWORD"):
-        # The MLflow tracking server only accepts HTTP Basic Auth; bearer tokens (whether a
-        # native MLflow access token or a GCP IAP token) are rejected with
-        # "Authentication required". mlflow reads these two env vars automatically, so we
-        # only need to make sure the tracking URI is set.
-        click.echo("Using MLflow Basic Auth from MLFLOW_TRACKING_USERNAME/MLFLOW_TRACKING_PASSWORD")
-        configure_mlflow_tracking()
-        return
-    if os.getenv("MLFLOW_TRACKING_TOKEN"):
-        # Native MLflow access token, e.g. sourced from a GitHub Actions secret
-        click.echo("Using MLflow access token from MLFLOW_TRACKING_TOKEN environment variable")
-        token = os.getenv("MLFLOW_TRACKING_TOKEN")
-    elif os.getenv("GITHUB_ACTIONS") and os.getenv("GCP_TOKEN"):
-        # Running in GitHub Actions, get the IAP token of service acccount from the secrets
-        click.echo("Running in GitHub Actions, using service account IAP token")
-        token = os.getenv("GCP_TOKEN")
-    else:
-        # Running locally, get the IAP token of user account
-        token = get_user_account_token()
-    configure_mlflow_tracking(token)
-
-
-@experiment.command()
-@click.option(
-    "--experiment-name",
-    type=str,
-    help="Optional: specify the experiment name to use. Otherwise, default to branch name",
-)
-def create(experiment_name):
-    if not experiment_name:
-        current_branch = get_current_git_branch()
-        if current_branch.startswith(EXPERIMENT_BRANCH_PREFIX):
-            click.confirm(
-                f"Creating new mlflow experiment from current branch {current_branch}, is that correct?", abort=True
-            )
-            experiment_name = current_branch.strip(EXPERIMENT_BRANCH_PREFIX)
-        else:
-            experiment_name = click.prompt("Please enter a name for your experiment", type=str)
-
-    try:
-        mlflow_id = create_mlflow_experiment(experiment_name=experiment_name)
-    except DeletedExperimentExistsWithName as e:
-        if click.confirm(
-            f"Would you like to rename the deleted experiment and continue using the name '{experiment_name}'?",
-            abort=True,
-        ):
-            renamed_exp = rename_soft_deleted_experiment(experiment_name)
-            click.echo(
-                f"✅ Deleted experiment {experiment_name} has been renamed to {renamed_exp}. You may now retry using this name."
-            )
-            raise click.Abort()
-
-    click.echo(f"✅ MLFlow experiment created: {mlflow.get_tracking_uri()}/#/experiments/{mlflow_id}")
-    return mlflow_id
 
 
 @experiment.command()
@@ -149,9 +66,6 @@ def create(experiment_name):
 @click.option("--skip-git-checks", is_flag=True, type=bool, default=False, help="Skip git checks")
 @click.option(
     "--confirm-release", is_flag=True, type=bool, default=False, help="Confirm that we want to submit a release"
-)
-@click.option(
-    "--experiment-name", type=str, help="Optional: specify the MLFlow experiment name to use. Defaults to branch name"
 )
 @click.option(
     "--from-run",
@@ -176,7 +90,6 @@ def run(
     environment: str,
     skip_git_checks: bool,
     confirm_release: bool,
-    experiment_name: str,
     from_run: Optional[str] = None,
 ):
     """Run an experiment."""
@@ -184,34 +97,8 @@ def run(
     if not release_version and pipeline != "run_comparison":
         release_version = click.prompt("Please specify a release version", type=str)
 
-    if not experiment_name:
-        current_branch = get_current_git_branch()
-        sanitized_branch_name = re.sub(r"[^a-zA-Z0-9-]", "-", current_branch)
-        if headless or click.confirm(
-            f"Would you like to use the current branch '{sanitized_branch_name}' as the experiment name?"
-        ):
-            experiment_name = sanitized_branch_name
-        else:
-            experiment_name = click.prompt("Please enter a name for your experiment", type=str)
-
-    try:
-        experiment_id = get_experiment_id_from_name(experiment_name=experiment_name)
-    except ExperimentNotFound:
-        if not headless:
-            click.confirm(
-                f"Experiment '{experiment_name}' not found, would you like to create a new experiment?", abort=True
-            )
-        experiment_id = ctx.invoke(create, experiment_name=experiment_name)
-
     if not run_name:
         run_name = click.prompt("Please define a name for your run")
-
-    if not headless:
-        click.confirm(f"Start a new run '{run_name}' on experiment '{experiment_name}', is that correct?", abort=True)
-
-    run = mlflow.start_run(run_name=run_name, experiment_id=experiment_id)
-    mlflow.set_tag("created_by", username)
-    mlflow_run_id = run.info.run_id
 
     if not quiet:
         log.setLevel(logging.DEBUG)
@@ -234,13 +121,6 @@ def run(
     if pipeline in ["fabricator", "test"]:
         raise ValueError("Submitting test pipeline to Argo will result in overwriting source data")
 
-    if not headless and (from_nodes or nodes):
-        if not click.confirm(
-            "Using 'from-nodes' or 'nodes' is highly experimental and may break due to MLFlow issues with tracking the right run. Are you sure you want to continue?",
-            default=False,
-        ):
-            raise click.Abort()
-
     pipeline_obj = kedro_pipelines[pipeline]
     if from_nodes:
         pipeline_obj = pipeline_obj.from_nodes(*from_nodes)
@@ -252,11 +132,9 @@ def run(
     pipeline_obj.name = pipeline
 
     if not dry_run:
-        summarize_submission(
-            experiment_id, run_name, namespace, pipeline, environment, is_test, release_version, headless
-        )
+        summarize_submission(run_name, namespace, pipeline, environment, is_test, release_version, headless)
 
-    argo_url = _submit(
+    _submit(
         username=username,
         namespace=namespace,
         run_name=run_name,
@@ -265,23 +143,11 @@ def run(
         verbose=not quiet,
         dry_run=dry_run,
         template_directory=ARGO_TEMPLATES_DIR_PATH,
-        mlflow_experiment_id=experiment_id,
-        mlflow_run_id=mlflow_run_id,
         allow_interactions=not headless,
         is_test=is_test,
         environment=environment,
         from_run=from_run,
     )
-
-    # construct description for mlflow run which we'll use to add some useful links
-    description = f"""
-- [Argo Workflow]({argo_url})
-- [Codebase](https://github.com/everycure-org/matrix/tree/{get_current_git_sha()})
-    """
-
-    # see https://stackoverflow.com/questions/73320708/set-run-description-programmatically-in-mlflow
-    # or https://mlflow.org/docs/latest/api_reference/python_api/mlflow.html
-    mlflow.set_tag("mlflow.note.content", description)
 
 
 @experiment.command()
@@ -326,16 +192,6 @@ def retry(run_name: str, watch: bool, workflow_file: Optional[str]):
     console.print(f"4. Workflow {run_name} retried successfully")
 
 
-@experiment.command()
-@click.option("--dry-run", "-d", is_flag=True, help="Whether to actually archive runs and experiments")
-def archive(dry_run: bool):
-    if dry_run:
-        click.echo("Dry run of archiving runs and experiments")
-        archive_runs_and_experiments(dry_run=dry_run)
-    elif click.confirm("Are you sure you want to archive all runs and experiments?", abort=True):
-        archive_runs_and_experiments(dry_run=dry_run)
-
-
 def _submit(
     username: str,
     namespace: str,
@@ -346,8 +202,6 @@ def _submit(
     dry_run: bool,
     environment: str,
     template_directory: Path,
-    mlflow_experiment_id: int,
-    mlflow_run_id: Optional[str] = None,
     allow_interactions: bool = True,
     is_test: bool = False,
     from_run: Optional[str] = None,
@@ -379,7 +233,6 @@ def _submit(
 
     try:
         runtime_gcp_project_id = os.environ["RUNTIME_GCP_PROJECT_ID"]
-        mlflow_url = os.environ["MLFLOW_URL"]
         image = f"us-central1-docker.pkg.dev/{runtime_gcp_project_id}/matrix-images/matrix"
 
         console.rule("[bold blue]Submitting Workflow")
@@ -398,10 +251,7 @@ def _submit(
             namespace,
             pipeline_obj,
             environment,
-            mlflow_experiment_id,
-            mlflow_url,
             is_test=is_test,
-            mlflow_run_id=mlflow_run_id,
             from_run=from_run,
         )
 
@@ -465,7 +315,6 @@ def _submit(
 
 
 def summarize_submission(
-    experiment_id: int,
     run_name: str,
     namespace: str,
     pipeline: str,
@@ -477,7 +326,6 @@ def summarize_submission(
     console.print(
         Panel.fit(
             f"[bold green]About to submit workflow:[/bold green]\n"
-            f"MLFlow Experiment: {mlflow.get_tracking_uri()}/#/experiments/{experiment_id}\n"
             f"Run Name: {run_name}\n"
             f"Namespace: {namespace}\n"
             f"Pipeline: {pipeline}\n"
@@ -517,10 +365,7 @@ def build_argo_template(
     namespace: str,
     pipeline_obj: Pipeline,
     environment: str,
-    mlflow_experiment_id: int,
-    mlflow_url: str,
     is_test: bool,
-    mlflow_run_id: Optional[str] = None,
     from_run: Optional[str] = None,
 ) -> str:
     """Build Argo workflow template."""
@@ -538,15 +383,12 @@ def build_argo_template(
         image=image_name,
         run_name=run_name,
         release_version=release_version,
-        mlflow_experiment_id=mlflow_experiment_id,
-        mlflow_url=mlflow_url,
         namespace=namespace,
         username=username,
         package_name=package_name,
         release_folder_name=release_folder_name,
         pipeline=pipeline_obj,
         environment=environment,
-        mlflow_run_id=mlflow_run_id,
         from_run=from_run,
     )
     console.print("[green]✓[/green] Argo template built")

@@ -19,7 +19,6 @@ MATRIX is a drug repurposing platform built as a monorepo with ML pipelines, inf
 ### Technology Stack Integration
 - **PySpark**: Large-scale data preprocessing with specific patterns for distributed computing
 - **Neo4j**: Knowledge graph database (Docker Compose for local dev)
-- **MLflow**: Experiment tracking with matrix-mlflow-utils library
 - **Pandera**: Data validation schemas with custom matrix-pandera extensions
 - **Joblib**: Caching expensive functions (`.cache` folder default)
 
@@ -86,7 +85,6 @@ Always add to generated code:
 
 ### External Service Integration
 - **Neo4j**: Knowledge graph storage (local: Docker, cloud: managed)
-- **MLflow**: Experiment tracking with custom utilities
 - **Google Cloud**: BigQuery, Storage, IAM integration
 - **OpenAI**: LLM integration for embeddings
 

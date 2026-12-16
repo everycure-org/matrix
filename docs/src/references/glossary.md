@@ -36,13 +36,6 @@
 
 ## Data & ML Infrastructure
 
-- `MLflow` - An open-source platform for managing the complete machine learning lifecycle:
-
-  - Tracks experiments, parameters, and metrics
-  - Packages and versions ML code for reproducibility
-  - Manages and deploys models from multiple ML libraries
-  - [Learn more: MLflow Documentation](https://mlflow.org/docs/latest/index.html)
-
 - `Neo4j` - A native graph database platform optimized for connected data:
 
   - Stores data in nodes and relationships instead of tables

@@ -117,24 +117,11 @@ jobs:
           git switch -C release/${{env.release_version}} "${{github.ref_name}}"
           git push
       
-      - name: Authenticate with Google Cloud for ID token
-        id: id_auth
-        uses: 'google-github-actions/auth@v2'
-        with:
-          project_id: ${{ vars.PROJECT_ID }}
-          workload_identity_provider: ${{ vars.WORKLOAD_IDENTITY_PROVIDER }}
-          service_account: ${{ vars.SERVICE_ACCOUNT }}
-          token_format: id_token
-          id_token_audience: ${{ secrets.GCP_ID_TOKEN_AUDIENCE }}
-          id_token_include_email: true
 
       - name: Submit the kedro pipeline
         working-directory: pipelines/matrix
         env:
           GH_TOKEN: ${{ secrets.PAT }}
-          GCP_TOKEN: ${{ steps.id_auth.outputs.id_token }}
-          MLFLOW_TRACKING_USERNAME: ${{ secrets.MLFLOW_TRACKING_USERNAME }}
-          MLFLOW_TRACKING_PASSWORD: ${{ secrets.MLFLOW_TRACKING_PASSWORD }}
         run: |
           echo "Submit the kedro pipeline"
           if [ "${{ env.BUMP_TYPE }}" == "minor" ]; then
@@ -145,7 +132,6 @@ jobs:
           uv run kedro experiment run \
             --username GH-Actions-bot \
             --namespace argo-workflows \
-            --experiment-name scheduled-kg-release \
             --run-name auto-kg-release-${{ env.release_version }} \
             --release-version "${{ env.release_version }}" \
             --pipeline ${RELEASE_PIPELINE} \

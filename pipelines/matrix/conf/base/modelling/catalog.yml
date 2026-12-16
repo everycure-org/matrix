@@ -99,7 +99,7 @@ modelling.reporting.gt_present:
 "modelling.{shard}.fold_{fold}.{model_name}.reporting.tuning_convergence_plot":
   <<: *_reporting_ds
   type: matplotlib.MatplotlibDataset
-  filepath: ${globals:paths.tmp}/reporting/{model_name}/{shard}/fold_{fold}/convergence_plot.png
+  filepath: ${globals:paths.modelling}/reporting/{model_name}/{shard}/fold_{fold}/convergence_plot.png
 
 "modelling.fold_{fold}.{model_name}.models.model":
   <<: *_model_ds

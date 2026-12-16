@@ -206,7 +206,7 @@ The above visualisation comes from [kedro viz](https://github.com/kedro-org/kedr
 
 ## Disabling hooks through environment variables
 
-Kedro hooks are powerful tools that allow us to execute code before and after various pipeline events. However, during local development or debugging, you might want to disable certain hooks (like MLflow logging) without modifying the code. We've implemented a flexible mechanism to disable hooks using environment variables.
+Kedro hooks are powerful tools that allow us to execute code before and after various pipeline events. However, during local development or debugging, you might want to disable certain hooks (like the release info hook) without modifying the code. We've implemented a flexible mechanism to disable hooks using environment variables.
 
 ### How it works
 
@@ -214,9 +214,10 @@ Kedro hooks are powerful tools that allow us to execute code before and after va
 ```python
 hooks = {
     "node_timer": matrix_hooks.NodeTimerHooks(),
-    "mlflow": MlflowHook(),
-    "mlflow_kedro": matrix_hooks.MLFlowHooks(),
     "spark": matrix_hooks.SparkHooks(),
+    "release": matrix_hooks.ReleaseInfoHooks(),
+    "git_storage": GitStorageHook(),
+    "next_version": next_version,
 }
 ```
 
@@ -228,7 +229,7 @@ To disable specific hooks, set the corresponding environment variable before run
 
 ```bash
 # Disable multiple hooks
-KEDRO_HOOKS_DISABLE_MLFLOW=1
+KEDRO_HOOKS_DISABLE_RELEASE=1
 KEDRO_HOOKS_DISABLE_NODE_TIMER=1
 
 # Run your pipeline
@@ -236,7 +237,7 @@ kedro run
 ```
 
 This is particularly useful when:
-- Running locally without needing MLflow tracking
+- Running locally without writing release info
 - Reducing overhead during development
 - Running the pipeline in environments where certain services are unavailable (e.g. Google Colabs)
 
