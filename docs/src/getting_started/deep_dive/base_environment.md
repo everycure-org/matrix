@@ -57,10 +57,8 @@ This separation ensures that:
 
 All paths are configured in `globals.yml` and referenced throughout the data catalog using template variables like `${globals:paths.raw_public}`.
 
-## MLFlow and Spark
+## Spark
 
-You will also notice `mlflow.yaml` and `spark.yaml` files in the config. 
-
-MLFlow is a common experiment tracking tool for registering metrics and parameters for specific runs. MLFlow dependency is disabled in the base environment and we only use it for `cloud` environment for experiment tracking purposes. Whilst it is possible to enable it through `.env` file, we do not recommend it as there are potential issues when switching between different environments (hence we limit it only to cloud)
+You will also notice a `spark.yaml` file in the config.
 
 Spark configuration file contains parameters for optimizing your spark JVM system which is required for any environment.

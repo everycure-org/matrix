@@ -46,8 +46,6 @@ services:
       NEO4J_USER: neo4j
       NEO4J_PASSWORD: admin
       OPENAI_ENDPOINT: http://mockserver:1080/v1
-      MLFLOW_ENDPOINT: http://mlflow:5000
-      MLFLOW_URL: https://mlflow.platform.prod.everycure.org/
       OPENAI_API_KEY: sk-proj-abc
       RUNTIME_GCP_PROJECT_ID: mtrx-hub-prod-sms
       RUNTIME_GCP_BUCKET: mtrx-us-central1-hub-prod-storage
@@ -58,20 +56,6 @@ services:
     depends_on:
       neo4j:
         condition: service_healthy
-      mlflow: 
-        condition: service_healthy
-  mlflow:
-    container_name: mlflow
-    build:  "services/mlflow"
-    ports:
-      - "5001:5000"
-    command: mlflow server --host 0.0.0.0 --serve-artifacts
-    healthcheck:
-      test: wget http://localhost:5000/health || exit 1
-      interval: 30s
-      timeout: 10s
-      retries: 5
-      start_period: 30s
 volumes:
   neo4j_logs:
   neo4j_import:

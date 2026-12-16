@@ -139,7 +139,7 @@ def create_model_pipeline(
                         name=f"{matrix_input}.aggregate_{evaluation}_evaluation_results",
                         tags=[evaluation],
                     ),
-                    # Reduce the aggregate results for simpler readout in MLFlow (e.g. only report mean)
+                    # Reduce the aggregate results for simpler readout (e.g. only report mean)
                     ArgoNode(
                         func=nodes.reduce_aggregated_results,
                         inputs=[

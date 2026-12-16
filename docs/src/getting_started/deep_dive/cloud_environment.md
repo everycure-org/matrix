@@ -54,17 +54,9 @@ paths:
   cache: ${runtime_gcs_bucket}/kedro/data/cache
 ```
 
-## MLflow Cloud Configuration
+## Metrics and Reporting Outputs
 
-The cloud environment configures MLflow for distributed execution:
-
-```yaml
-tracking:
-  run: 
-    # Ensures stable naming during distributed execution
-    name: ${oc.env:WORKFLOW_ID}
-```
-We have a live MLFlow service deployed on our Kubernetes cluster where all metrics and parameters from our pipeline get stored.
+Metrics, plots and report tables produced by the pipeline are stored as files next to the other outputs of the run, for example under `${run_dir}/datasets/modelling/reporting` and `${run_dir}/datasets/evaluation`.
 
 ## Running Cloud Environment
-Runnign cloud env locally is not recommended as it relies heavily on GCS and services which are live on our cluster (e.g. live MLFlow instance). However we provide some instructions in the [cross environment](./cross_environments.md) section on how to connect to your cloud environment run and continue locally in your base env.
+Runnign cloud env locally is not recommended as it relies heavily on GCS and services which are live on our cluster (e.g. the Neo4j instance). However we provide some instructions in the [cross environment](./cross_environments.md) section on how to connect to your cloud environment run and continue locally in your base env.

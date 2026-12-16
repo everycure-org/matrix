@@ -61,7 +61,7 @@ With our enriched feature set, we train various machine learning models to predi
 - **[Deep Neural Networks (DNNs)](https://en.wikipedia.org/wiki/Deep_learning)**: Capture non-linear relationships in the data, with architectures that include dense layers, dropout for regularization, and ReLU activations. 
 - Ensemble methods that combine multiple model types to improve robustness and performance. For instance, stacking different models of XGBoost can provide a more robust predictive performance. 
 
-We use **[MLflow](https://mlflow.org/docs/latest/introduction/index.html)** to track experiments, comparing different model architectures and hyperparameters to identify the most promising approaches. This enables us to systematically monitor and refine our models, ensuring reproducibility and scalability.
+Every run stores its results (metrics, plots and report tables) as files next to its models, so that different model architectures and hyperparameters can be compared to identify the most promising approaches. This enables us to systematically monitor and refine our models, ensuring reproducibility and scalability.
 
 ## Evaluation
 
@@ -113,7 +113,6 @@ Through this robust and data-driven pipeline, from knowledge graph construction 
 - [Node2Vec](https://en.wikipedia.org/wiki/Node2vec)
 - [Skip-Gram model](https://en.wikipedia.org/wiki/Word2vec)
 - [Random Forest](https://en.wikipedia.org/wiki/Random_forest)
-- [MLflow](https://mlflow.org/docs/latest/introduction/index.html)
 - [Sensitivity (Recall)](https://en.wikipedia.org/wiki/Sensitivity_and_specificity)
 - [Specificity](https://en.wikipedia.org/wiki/Sensitivity_and_specificity)
 - [F1 Score](https://en.wikipedia.org/wiki/F1_score)

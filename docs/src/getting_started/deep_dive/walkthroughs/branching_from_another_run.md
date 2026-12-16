@@ -94,7 +94,6 @@ kedro experiment run \
     --pipeline=matrix_transformations \
     --release-version v0.10.0 \
     --environment=cloud \
-    --experiment-name=cool-experiment \
     --run-name=my-new-run \
     --from-run=previous-run
 ```

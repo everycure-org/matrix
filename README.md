@@ -26,7 +26,6 @@ libraries, applications and services.
   - `matrix-auth/` - Authentication and environment utilities
   - `matrix-fabricator/` - Data fabrication and generation tools
   - `matrix-gcp-datasets/` - GCP and Github integration and Spark utilities
-  - `matrix-mlflow-utils/` - MLflow integration and metric utilities
 - `/infra` - 🏗️ [Infrastructure as Code (IaC) configuration](docs/src/infrastructure) -
   Infrastructure as Code using Terraform/Terragrunt for GCP deployment
 - `/services` - ⚙️ Supporting Services and APIs - Supporting services (KG dashboard, MOA visualizer,
@@ -125,7 +124,6 @@ terragrunt apply              # Apply changes
 - **Kedro Framework**: Structured ML pipelines with data catalog and parameter management
 - **Apache Spark**: Large-scale data preprocessing with PySpark
 - **Neo4j**: Graph database for knowledge graph storage and querying
-- **MLflow**: Experiment tracking and model management
 - **Docker Compose**: Local development environment orchestration
 
 ### Data Flow

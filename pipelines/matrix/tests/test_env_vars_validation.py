@@ -11,7 +11,6 @@ from matrix.cli_commands.run import _validate_env_vars_for_private_data
             {
                 "RUNTIME_GCP_PROJECT_ID": "mtrx-hub-prod-sms",
                 "RUNTIME_GCP_BUCKET": "mtrx-us-central1-hub-prod-storage",
-                "MLFLOW_URL": "https://mlflow.platform.prod.everycure.org/",
                 "INCLUDE_PRIVATE_DATASETS": "1",
             },
             False,
@@ -20,7 +19,6 @@ from matrix.cli_commands.run import _validate_env_vars_for_private_data
             {
                 "RUNTIME_GCP_PROJECT_ID": "mtrx-hub-dev-3of",
                 "RUNTIME_GCP_BUCKET": "mtrx-us-central1-hub-dev-storage",
-                "MLFLOW_URL": "https://mlflow.platform.dev.everycure.org/",
             },
             False,
         ),
@@ -28,7 +26,6 @@ from matrix.cli_commands.run import _validate_env_vars_for_private_data
             {
                 "RUNTIME_GCP_PROJECT_ID": "mtrx-hub-dev-3of",
                 "RUNTIME_GCP_BUCKET": "mtrx-us-central1-hub-dev-storage",
-                "MLFLOW_URL": "https://mlflow.platform.dev.everycure.org/",
                 "INCLUDE_PRIVATE_DATASETS": "0",
             },
             False,
@@ -37,7 +34,6 @@ from matrix.cli_commands.run import _validate_env_vars_for_private_data
             {
                 "RUNTIME_GCP_PROJECT_ID": "mtrx-hub-dev-3of",
                 "RUNTIME_GCP_BUCKET": "mtrx-us-central1-hub-dev-storage",
-                "MLFLOW_URL": "https://mlflow.platform.dev.everycure.org/",
                 "INCLUDE_PRIVATE_DATASETS": "1",
             },
             True,
@@ -46,7 +42,6 @@ from matrix.cli_commands.run import _validate_env_vars_for_private_data
             {
                 "RUNTIME_GCP_PROJECT_ID": "mtrx-hub-prod-sms",
                 "RUNTIME_GCP_BUCKET": "mtrx-us-central1-hub-dev-storage",
-                "MLFLOW_URL": "https://mlflow.platform.prod.everycure.org/",
                 "INCLUDE_PRIVATE_DATASETS": "1",
             },
             True,

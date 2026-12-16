@@ -34,7 +34,6 @@ jobs:
           - matrix-auth
           - matrix-fabricator
           - matrix-gcp-datasets
-          - matrix-mlflow-utils
           - matrix-inject
           - matrix-pandera
     steps:

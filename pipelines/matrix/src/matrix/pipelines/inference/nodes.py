@@ -128,7 +128,7 @@ def resolve_input_sheet(
 
 
 def visualise_treat_scores(scores: pd.DataFrame, infer_type: Dict, col_name: str) -> Figure:
-    """Create visualisations based on the treat scores and store them in GCS/MLFlow.
+    """Create visualisations based on the treat scores and store them.
 
     Args:
         scores: treat scores generated during the inference.
@@ -136,7 +136,7 @@ def visualise_treat_scores(scores: pd.DataFrame, infer_type: Dict, col_name: str
         col_name: name of the column with treat scores
 
     Returns:
-        figure: figure saved locally and in MLFlow
+        figure: figure to save
     """
     # FUTURE: add more visualisations
     kde_plot = visualisers.create_kdeplot(scores, infer_type, col_name)

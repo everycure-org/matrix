@@ -265,14 +265,7 @@ For this reason, a local environment may be set up, which uses the full knowledg
     GCP_BUCKET=mtrx-us-central1-hub-dev-storage
     GCP_PROJECT_ID=mtrx-hub-dev-3of
     ```
-3. Create a file `conf/local/mlflow.yml` and add the following lines:
-    ```yaml
-    tracking:
-      disable_tracking:
-        pipelines: ["moa_extraction"]
-    ```
-    This is to disable MLFlow tracking for the MOA extraction pipeline.
-4. Create a file `conf/local/moa_extraction/parameters.yml` and add the following lines:
+3. Create a file `conf/local/moa_extraction/parameters.yml` and add the following lines:
     ```yaml
    moa_extraction:
   gdb_two_hop:
@@ -291,17 +284,17 @@ For this reason, a local environment may be set up, which uses the full knowledg
     ```
     This truncates the input data and ensures that queries are run against the database created in step 1.
     Here `<neo4j database>` is the database created in step 1.  
-5. Create a file `conf/local/globals.yml` and add the following lines:
+4. Create a file `conf/local/globals.yml` and add the following lines:
     ```yaml
     paths:
       integration: data/test/releases/test-release/datasets/integration
     ```
     This ensures that pipeline will only generate new neo4j databases with fabricated data. 
-6. Run the test pipeline:
+5. Run the test pipeline:
   ```yaml
   kedro run -p test -e test
   ```
-7. You may then the `moa_extraction` pipeline on your local machine using the command:
+6. You may then the `moa_extraction` pipeline on your local machine using the command:
     ```
     kedro run -p moa_extraction -e local
     ```

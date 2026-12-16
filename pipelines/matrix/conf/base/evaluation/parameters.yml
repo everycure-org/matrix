@@ -1,6 +1,6 @@
 # Name of column representing main probability score of the model 
 # Column name for main probability score
-# Aggregations to report in MLFlow (list of names in modelling.aggregation_functions)
+# Aggregations to report (list of names in modelling.aggregation_functions)
 evaluation.reported_aggregations:
   - mean
   - min

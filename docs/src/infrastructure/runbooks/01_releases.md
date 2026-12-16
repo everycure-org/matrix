@@ -19,7 +19,7 @@ This runbook outlines the steps to create a release in our GitHub repository, ei
     - Currently, data release will be triggered if one of the following pipelines are run: `data_release`, `kg_release_and_matrix_run`, `kg_release_patch_and_matrix_run`. (note: `kg_release_patch_and_matrix_run` is triggered only in weekly patch bumps, as releasing to Neo4J is not necessary and removed from `kg_release_patch_and_matrix_run`)
 3. **Trigger the pipeline.**
     - Activate the virtual environment, `source ./matrix/pipelines/matrix/.venv/bin/activate`
-    - Build and run a kedro experiment run command, e.g.: `kedro experiment run --username <YOUR_NAME> --release-version <INTENDED_RELEASE_VERSION> --pipeline kg_release_and_matrix_run --experiment-name <YOUR_EXPERIMENT_NAME> --run-name <YOUR_RUN_NAME>`
+    - Build and run a kedro experiment run command, e.g.: `kedro experiment run --username <YOUR_NAME> --release-version <INTENDED_RELEASE_VERSION> --pipeline kg_release_and_matrix_run --run-name <YOUR_RUN_NAME>`
 4. **Wait for pipeline to finish.**
     - Once the pipeline finishes, a new data release PR will be created with changelog and an optional release article template (for major or minor bumps).
     - If the intended release verion is a patch bump and the release article is still expected, please follow the steps to generate the template:

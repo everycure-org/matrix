@@ -72,12 +72,6 @@ data_sources:
   # PSICHIC+ binding predictions (subtask 7.2).
   arpa:
     version: "20261215"
-# NOTE: MLflow does not like "new options" in the mlflow.yml
-# due to schema validation. Will make PR.
-mlflow_artifact_root: null
-mlflow_experiment_id: null
-
-mlflow_url: ${oc.env:MLFLOW_URL}
 paths:
   # Upstream-source versioned
   raw:             ${dev_gcs_bucket}/data/01_RAW

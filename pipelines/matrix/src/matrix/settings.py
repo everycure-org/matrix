@@ -13,7 +13,6 @@ import os
 from everycure.datasets.kedro.hooks import GitStorageHook
 from everycure.datasets.kedro.resolvers import next_version
 from kedro.config import OmegaConfigLoader  # noqa: E402
-from kedro_mlflow.framework.hooks import MlflowHook
 
 import matrix.hooks as matrix_hooks
 from matrix.utils.hook_utilities import (
@@ -26,8 +25,6 @@ from .resolvers import cast_to_int, env, if_null, merge_dicts
 
 hooks = {
     "node_timer": matrix_hooks.NodeTimerHooks(),
-    "mlflow": MlflowHook(),
-    "mlflow_kedro": matrix_hooks.MLFlowHooks(),
     "spark": matrix_hooks.SparkHooks(),
     "release": matrix_hooks.ReleaseInfoHooks(),
     "git_storage": GitStorageHook(),
@@ -36,9 +33,6 @@ hooks = {
 
 # Hooks are executed in a Last-In-First-Out (LIFO) order.
 HOOKS = determine_hooks_to_execute(hooks)
-
-# Installed plugins for which to disable hook auto-registration.
-DISABLE_HOOKS_FOR_PLUGINS = ("kedro-mlflow",)
 
 # Class that manages storing KedroSession data.
 
@@ -167,10 +161,9 @@ CONFIG_LOADER_CLASS = OmegaConfigLoader
 CONFIG_LOADER_ARGS = {
     "base_env": "base",
     "default_run_env": "local",
-    "merge_strategy": {"parameters": "soft", "mlflow": "soft", "globals": "soft"},
+    "merge_strategy": {"parameters": "soft", "globals": "soft"},
     "config_patterns": {
         "spark": ["spark*", "spark*/**"],
-        "mlflow": ["mlflow*", "mlflow*/**"],
         "globals": ["globals*", "globals*/**", "**/globals*"],
         "parameters": [
             "parameters*",

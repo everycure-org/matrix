@@ -96,8 +96,6 @@ def test_build_argo_template(mock_generate_argo_config: None) -> None:
         ArgoResourceConfig(),
         "cloud",
         is_test=True,
-        mlflow_experiment_id=1,
-        mlflow_url="https://mlflow.platform.dev.everycure.org/",
     )
     mock_generate_argo_config.assert_called_once()
 
@@ -186,7 +184,6 @@ def test_workflow_submission(
         verbose=True,
         dry_run=False,
         template_directory=temporary_directory,
-        mlflow_experiment_id=1,
         allow_interactions=False,
         environment="cloud",
         from_run=None,

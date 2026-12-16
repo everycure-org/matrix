@@ -434,10 +434,8 @@ def get_argo_config(argo_default_resources: ArgoResourceConfig) -> Tuple[Dict, D
     run_name = "test_run"
     release_version = "test_release"
     image_tag = "test_tag"
-    mlflow_experiment_id = 1
     namespace = "test_namespace"
     username = "test_user"
-    mlflow_url = "https://mlflow.platform.dev.everycure.org/"
     pipeline_obj = Pipeline(
         nodes=[
             ArgoNode(
@@ -466,7 +464,6 @@ def get_argo_config(argo_default_resources: ArgoResourceConfig) -> Tuple[Dict, D
         image=image_name,
         run_name=run_name,
         release_version=release_version,
-        mlflow_experiment_id=mlflow_experiment_id,
         namespace=namespace,
         username=username,
         pipeline=pipeline_obj,
@@ -474,7 +471,6 @@ def get_argo_config(argo_default_resources: ArgoResourceConfig) -> Tuple[Dict, D
         release_folder_name="releases",
         environment="cloud",
         default_execution_resources=argo_default_resources,
-        mlflow_url=mlflow_url,
     )
 
     argo_config = yaml.safe_load(argo_config_yaml)

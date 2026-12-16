@@ -15,7 +15,7 @@ def create_kdeplot(scores: pd.DataFrame, infer_type: Dict, col_name: str) -> plt
         col_name: column name to be used for plots.
 
     Returns:
-        figure: figure saved locally and in MLFlow
+        figure: figure to save
     """
     fig, ax = plt.subplots(figsize=(10, 10))
     sns.kdeplot(scores[col_name])

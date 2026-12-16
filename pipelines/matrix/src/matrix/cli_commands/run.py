@@ -132,7 +132,6 @@ def _validate_env_vars_for_private_data() -> None:
     env_vars = {
         "RUNTIME_GCP_PROJECT_ID": os.environ["RUNTIME_GCP_PROJECT_ID"],
         "RUNTIME_GCP_BUCKET": os.environ["RUNTIME_GCP_BUCKET"],
-        "MLFLOW_URL": os.environ["MLFLOW_URL"],
     }
 
     if os.getenv("INCLUDE_PRIVATE_DATASETS", "") == "1":

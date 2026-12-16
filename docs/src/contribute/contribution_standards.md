@@ -159,7 +159,6 @@ Code review is essential for knowledge sharing and code quality.
 - **[Kedro](https://docs.kedro.org/)** - ML pipeline framework and project structure
 - **[PySpark](https://spark.apache.org/docs/latest/api/python/)** - Distributed data processing
 - **[Neo4j](https://neo4j.com/docs/)** - Graph database for knowledge graphs
-- **[MLflow](https://mlflow.org/docs/latest/index.html)** - Experiment tracking and model registry
 
 ### Cloud & Infrastructure  
 - **[Google Cloud Platform](https://cloud.google.com/docs)** - Primary cloud provider

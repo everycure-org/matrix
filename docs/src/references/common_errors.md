@@ -129,50 +129,6 @@ java.lang.NullPointerException
 org.apache.spark.SparkException: Exception thrown in awaitResult:
 ```
 
-## MLFlow error about changing params when executing locally
-
-```
-    raise MlflowException(msg, INVALID_PARAMETER_VALUE)
-mlflow.exceptions.MlflowException: INVALID_PARAMETER_VALUE: Changing param values is not allowed. Param with key='evaluation.simple_ground_truth_classification.evaluation_options.generator.object' was already logged with value='' for run ID='6814719483f34d5ca6e6f1b6f596715c'. Attempted logging new value 'matrix.datasets.pair_generator.GroundTruthTestPairs'.
-
-The cause of this error is typically due to repeated calls
-to an individual run_id event logging.
-
-Incorrect Example:
----------------------------------------
-with mlflow.start_run():
-    mlflow.log_param("depth", 3)
-    mlflow.log_param("depth", 5)
----------------------------------------
-
-Which will throw an MlflowException for overwriting a
-logged parameter.
-
-Correct Example:
----------------------------------------
-with mlflow.start_run():
-    with mlflow.start_run(nested=True):
-        mlflow.log_param("depth", 3)
-    with mlflow.start_run(nested=True):
-        mlflow.log_param("depth", 5)
----------------------------------------
-
-Which will create a new nested run for each individual
-model and prevent parameter key collisions within the
-tracking store.
-make: *** [integration_test] Error 1
-```
-
-Do 
-```
-docker stop mlflow
-docker rm mlflow
-docker-compose up -d
-``` 
-
-to wipe the local mlflow instance. This error occurs if one has previously run a node against a different environment. 
-
-
 ## gcloud command fails while venv is activated
 
 ```
@@ -240,10 +196,8 @@ Docker runs in a VM on MacOS. This can cause the disk to run full when building 
 ```
 WARNING  Retrying (Retry(total=2, connect=2, read=5, redirect=5, status=5)) after connection broken by 'NewConnectionError('<urllib3.connection.HTTPConnection object at   connectionpool.py:870
          0x30a712ad0>: Failed to establish a new connection: [Errno 24] Too many open files')':
-         /api/2.0/mlflow-artifacts/artifacts?path=423706734757444990%2F3c4581c10f50444bb63fca093cd00e73%2Fartifacts%2Fxg_baseline
 WARNING  Retrying (Retry(total=2, connect=2, read=5, redirect=5, status=5)) after connection broken by 'NewConnectionError('<urllib3.connection.HTTPConnection object at   connectionpool.py:870
          0x30a6efc10>: Failed to establish a new connection: [Errno 24] Too many open files')':
-         /api/2.0/mlflow-artifacts/artifacts/423706734757444990/3c4581c10f50444bb63fca093cd00e73/artifacts/xg_baseline/MLmodel
 WARNING  Retrying (Retry(total=2, connect=2, read=5, redirect=5, status=5)) after connection broken by 'NewConnectionError('<urllib3.connection.HTTPConnection object at   connectionpool.py:870
          0x30a73fa10>: Failed to establish a new connection: [Errno 24] Too many open files')':
 ```
@@ -302,19 +256,6 @@ You might encounter this when running integration tests within the docker contai
 kedro==0.19.13
 ```
 
-## MLFlow exception error when running the pipeline
-```
-MlflowException: API request to
-http://127.0.0.1:5001/api/2.0/mlflow/experiments/create failed with exception
-HTTPConnectionPool(host='127.0.0.1', port=5001): Max retries exceeded with url:
-/api/2.0/mlflow/experiments/create (Caused by
-NewConnectionError('<urllib3.connection.HTTPConnection object at 0x130404d90>:
-Failed to establish a new connection: [Errno 61] Connection refused'))
-```
-This error is due to kedro trying to send API requests to your MLFlow container which hasn't been set up. You can set the MLFlow container from your Docker Desktop application or by running `make compose_up` from your terminal. This should set up a healthy docker container to which kedro can send API requests. 
-
-
-
 ## The RAW data files appear much smaller than expected
 
 
@@ -344,46 +285,6 @@ Alternatively you can remove the container by running `docker rm <container_id>`
 ```
 docker rename mockserver mockserver_old
 ```
-
-### MLFlow invalid parameter value error when doing kedro run 
-```
-MlflowException: INVALID_PARAMETER_VALUE: Invalid parameter name:
-'fabricator.robokop.nodes.columns.equivalent_identifiers:string[].type'. Names may only
-contain alphanumerics, underscores (_), dashes (-), periods (.), spaces ( ) and slashes (/).
-
-The cause of this error is typically due to repeated calls
-to an individual run_id event logging.
-```
-Parameter names in MLflow can only include alphanumeric characters, underscores (_), dashes (-), periods (.), spaces ( ), and slashes (/). The issue likely stems from repeated logging attempts to the same run_id, where one or more invalid characters (e.g., colons : or square brackets []) were used in the parameter name. 
-
-To solve this issue, first ensure that you have only alphanumeric characters in the run name in your .env. Also make sure that you have disabled tracking for the `fabricator` pipeline in your mlflow.yml file:
-```yaml
-tracking:
-  # You can specify a list of pipeline names for which tracking will be disabled
-  # Running "kedro run --pipeline=<pipeline_name>" will not log parameters
-  # in a new mlflow run
-
-  disable_tracking:
-    pipelines: ["fabricator"]
-```
-
-Alternatively, you can try to remove the run from the MLFlow UI and re-run the pipeline. You can do it with the following command:
-```bash
-docker stop mlflow
-docker rm -f mlflow
-```
-Then follow Make instructions to setup the container again. 
-
-### API request error when running the pipeline
-```
-MlflowException: API request to
-http://127.0.0.1:5001/api/2.0/mlflow/experiments/create failed with exception
-HTTPConnectionPool(host='127.0.0.1', port=5001): Max retries exceeded with url:
-/api/2.0/mlflow/experiments/create (Caused by
-NewConnectionError('<urllib3.connection.HTTPConnection object at 0x130404d90>:
-Failed to establish a new connection: [Errno 61] Connection refused'))
-```
-This error is due to the MLFlow container not being set up (can also encounter it for neo4j or mockserver). You can set the MLFlow container from your Docker Desktop application or by running `make compose_up` from your terminal. This should set up a healthy docker container to which kedro can send API requests. 
 
 ### No Partition defined for this dataset
 ```

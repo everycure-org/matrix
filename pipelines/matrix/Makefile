@@ -250,23 +250,6 @@ start_neo4j: check_docker
 		echo "Neo4j container already running"; \
 	fi
 
-start_mlflow: check_docker
-	@echo "Starting MLflow container..."
-	@set -e; \
-	if ! docker ps | grep -q mlflow-matrix; then \
-		docker build -t mlflow-matrix compose/services/mlflow/; \
-		docker run -d \
-			--name mlflow-matrix \
-			-p 5001:5000 \
-			--restart unless-stopped \
-			mlflow-matrix \
-			mlflow server --host 0.0.0.0 --serve-artifacts; \
-		echo "Waiting for MLflow to start..."; \
-		sleep 5; \
-	else \
-		echo "MLflow container already running"; \
-	fi
-
 start_mockserver: check_docker
 	@echo "Starting MockServer container..."
 	@set -e; \
@@ -288,22 +271,20 @@ start_mockserver: check_docker
 		echo "MockServer container already running"; \
 	fi
 
-start_services: check_docker start_mlflow start_mockserver start_neo4j
+start_services: check_docker start_mockserver start_neo4j
 	@echo "All services started successfully!"
 	@echo "Neo4j: http://127.0.0.1:7474 (bolt://127.0.0.1:7687)"
-	@echo "MLflow: http://127.0.0.1:5001"
 	@echo "MockServer: http://127.0.0.1:1080"
 
 stop_services: check_docker
 	@echo "Stopping Docker services..."
-	@-docker stop neo4j-matrix mlflow-matrix mockserver-matrix 2>/dev/null || true
+	@-docker stop neo4j-matrix mockserver-matrix 2>/dev/null || true
 	@echo "Services stopped."
 
 remove_services: check_docker
 	@echo "Removing Docker services..."
-	@-docker stop 
-	-matrix mlflow-matrix mockserver-matrix 2>/dev/null || true
-	@-docker rm neo4j-matrix mlflow-matrix mockserver-matrix 2>/dev/null || true
+	@-docker stop neo4j-matrix mockserver-matrix 2>/dev/null || true
+	@-docker rm neo4j-matrix mockserver-matrix 2>/dev/null || true
 	@echo "Services removed."
 
 restart_services: check_docker stop_services start_services

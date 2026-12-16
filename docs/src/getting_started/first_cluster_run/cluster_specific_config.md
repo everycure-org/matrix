@@ -33,12 +33,6 @@ Configure your `.env` file based on your target environment:
     RUNTIME_GCP_PROJECT_ID=mtrx-hub-dev-3of
     RUNTIME_GCP_BUCKET=mtrx-us-central1-hub-dev-storage
 
-    # MLflow Configuration
-    MLFLOW_URL=https://mlflow.platform.dev.everycure.org/
-    # The MLflow tracking server only accepts HTTP Basic Auth, not bearer tokens
-    MLFLOW_TRACKING_USERNAME=add_your_mlflow_username
-    MLFLOW_TRACKING_PASSWORD=add_your_mlflow_password
-
     # Argo Platform
     ARGO_PLATFORM_URL=https://argo.platform.dev.everycure.org
 
@@ -55,12 +49,6 @@ Configure your `.env` file based on your target environment:
     # GCP Project and Storage
     RUNTIME_GCP_PROJECT_ID=mtrx-hub-prod-sms
     RUNTIME_GCP_BUCKET=mtrx-us-central1-hub-prod-storage
-
-    # MLflow Configuration
-    MLFLOW_URL=https://mlflow.platform.prod.everycure.org/
-    # The MLflow tracking server only accepts HTTP Basic Auth, not bearer tokens
-    MLFLOW_TRACKING_USERNAME=add_your_mlflow_username
-    MLFLOW_TRACKING_PASSWORD=add_your_mlflow_password
 
     # Argo Platform
     ARGO_PLATFORM_URL=https://argo.platform.prod.everycure.org
@@ -99,7 +87,7 @@ The cloud environment is specifically designed for pipeline execution on GCP usi
     integration: ${release_dir}/datasets/integration
     # ... etc
   ```
-- **MLflow Integration**: Uses a live MLflow service deployed on the cluster for metrics and parameter tracking
+- **Metrics and Reporting**: Metrics, plots and report tables are written as files to GCS, next to the other outputs of the run
 
 ## Argo Resource Configuration
 
@@ -166,22 +154,6 @@ node(
     tags=["embeddings"],
     argo_config=ARGO_GPU_NODE_MEDIUM  # Requests GPU resources
 )
-```
-
-## MLflow Integration
-
-The cluster pipeline automatically integrates with MLflow for experiment tracking and model versioning.
-
-### MLflow Configuration
-
-MLflow is configured through the `mlflow.yml` file in your environment configuration:
-
-```yaml
-mlflow:
-  tracking_uri: ${MLFLOW_URL}
-  experiment_name: ${RUN_NAME}
-  artifact_root: ${gcs_bucket}/runs/${run_name}/mlflow
-  registry_uri: ${MLFLOW_URL}
 ```
 
 [Full Cluster Run :material-skip-previous:](../first_cluster_run/full_cluster_run.md){ .md-button .md-button--secondary }

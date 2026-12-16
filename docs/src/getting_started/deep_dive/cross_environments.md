@@ -25,21 +25,4 @@ The following command can be used to re-run the node locally, while consuming da
 kedro run --from-env cloud --nodes preprocessing_node_name
 ```
 
-!!! note 
-
-    !!! warning
-        Make sure to disable port forwarding once you're done and remove the environment variables from the .env file, otherwise this might result in you pushing local runs to our cloud MLFlow instance.
-    
-    If you wish to pull data from MLFlow it's currently required to setup [port-forwarding](https://emmer.dev/blog/port-forwarding-to-kubernetes/) into the MLFlow tracking container on the cluster. You can do this as follows:
-
-    ```bash
-    kubectl port-forward -n mlflow svc/mlflow-tracking 5002:80
-    ```
-
-    Next, add the following entry to your `.env` file.
-
-    ```dotenv
-    MLFLOW_ENDPOINT=http://127.0.0.1:5002
-    ```
-
 [Debugging :material-skip-next:](./debugging/ide_setup.md){ .md-button .md-button--primary }
