@@ -31,6 +31,7 @@ DELIVERED_SCHEMA = T.StructType(
 
 BINDS = "biolink:directly_physically_interacts_with"
 TREATS = "biolink:treats_or_applied_or_studied_to_treat"
+ASSOCIATED = "biolink:gene_associated_with_condition"
 
 
 def _edge(subject, predicate, obj, knowledge_level, agent_type, primary_knowledge_source, upstream_data_source):
@@ -85,6 +86,15 @@ def arpa_edges(spark):
                 "claims_off_label_utilization",
                 "arpa_rwe",
             ),
+            _edge(
+                "NCBIGene:2",
+                ASSOCIATED,
+                "MONDO:2",
+                "prediction",
+                "text_mining_agent",
+                "proteomics_literature_extraction",
+                "arpa_proteomics",
+            ),
         ],
         schema=DELIVERED_SCHEMA,
     )
@@ -115,7 +125,7 @@ def test_edges_conform_to_edge_schema(arpa_edges):
     assert edges.columns == list(expected_schema.columns.keys())
     assert all(edges.schema[name].dataType == column.type_ for name, column in expected_schema.columns.items())
 
-    assert edges.count() == 3
+    assert edges.count() == 4
     binding_edge = edges.filter(edges.predicate == BINDS).collect()[0]
     assert binding_edge.subject == "CHEBI:1"
     assert binding_edge.object == "NCBIGene:1"
@@ -135,12 +145,19 @@ def test_nodes_are_the_distinct_edge_endpoints(arpa_edges):
     nodes_df = ArpaTransformer(version="test").transform(edges_df=arpa_edges)["nodes"]
 
     assert nodes_df.columns == ["id"]
-    assert sorted(row.id for row in nodes_df.collect()) == ["CHEBI:1", "CHEBI:2", "MONDO:1", "MONDO:2", "NCBIGene:1"]
+    assert sorted(row.id for row in nodes_df.collect()) == [
+        "CHEBI:1",
+        "CHEBI:2",
+        "MONDO:1",
+        "MONDO:2",
+        "NCBIGene:1",
+        "NCBIGene:2",
+    ]
 
 
 def test_provenance_survives_unification_and_filtering(spark, arpa_edges, kg_edges, base_config_loader):
     """
-    Given ARPA-H edges where one triple is already asserted by another source and two are new
+    Given ARPA-H edges where one triple is already asserted by another source and three are new
     When unifying the edges and applying the configured deduplication and source filters
     Then the shared triple is one edge carrying both provenances, the new edges are kept,
         and edges from sources outside the keep list are still dropped
@@ -158,6 +175,7 @@ def test_provenance_survives_unification_and_filtering(spark, arpa_edges, kg_edg
         ("CHEBI:1", BINDS, "NCBIGene:1"),
         ("CHEBI:1", TREATS, "MONDO:1"),
         ("CHEBI:2", TREATS, "MONDO:2"),
+        ("NCBIGene:2", ASSOCIATED, "MONDO:2"),
     }
 
     merged = edges[("CHEBI:1", TREATS, "MONDO:1")]
@@ -174,3 +192,7 @@ def test_provenance_survives_unification_and_filtering(spark, arpa_edges, kg_edg
     new_binding = edges[("CHEBI:1", BINDS, "NCBIGene:1")]
     assert new_binding.upstream_data_source == ["arpa_insilico"]
     assert new_binding.primary_knowledge_sources == ["psichic_binding_prediction"]
+
+    new_association = edges[("NCBIGene:2", ASSOCIATED, "MONDO:2")]
+    assert new_association.upstream_data_source == ["arpa_proteomics"]
+    assert new_association.primary_knowledge_sources == ["proteomics_literature_extraction"]

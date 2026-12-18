@@ -12,8 +12,10 @@ logger = logging.getLogger(__name__)
 class ArpaTransformer(Transformer):
     """Transformer for the ARPA-H edge list.
 
-    The edge list carries the outputs of two ARPA-H subtasks, told apart by `upstream_data_source`:
+    The edge list carries the outputs of three ARPA-H subtasks, told apart by `upstream_data_source`:
 
+    - `arpa_proteomics`: gene-disease associations extracted from proteomics literature (gene to
+      disease).
     - `arpa_rwe`: off-label utilisation detected in claims data (drug to disease).
     - `arpa_insilico`: PSICHIC+ binding predictions (drug to protein).
 

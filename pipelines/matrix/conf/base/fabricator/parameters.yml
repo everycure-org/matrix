@@ -1411,6 +1411,7 @@ fabricator.arpa:
         sample_values:
           - biolink:directly_physically_interacts_with
           - biolink:treats_or_applied_or_studied_to_treat
+          - biolink:gene_associated_with_condition
       knowledge_level:
         type: generate_values
         sample_values:
@@ -1421,23 +1422,27 @@ fabricator.arpa:
         sample_values:
           - computational_model
           - manual_agent
+          - text_mining_agent
       primary_knowledge_source:
         type: generate_values
         sample_values:
           - psichic_binding_prediction
           - claims_off_label_utilization
+          - proteomics_literature_extraction
       primary_knowledge_sources:
         type: generate_random_arrays
         length: 1
         sample_values:
           - psichic_binding_prediction
           - claims_off_label_utilization
+          - proteomics_literature_extraction
       upstream_data_source:
         type: generate_random_arrays
         length: 1
         sample_values:
           - arpa_insilico
           - arpa_rwe
+          - arpa_proteomics
 
 fabricator.ec_medical_kg:
   nodes:

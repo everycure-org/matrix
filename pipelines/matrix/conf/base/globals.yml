@@ -68,10 +68,11 @@ data_sources:
     version: v0.1-ec-id
   orchard:
     version: 20250801
-  # ARPA-H edge list: off-label utilisation found in claims data (subtask 7.1) and
-  # PSICHIC+ binding predictions (subtask 7.2).
+  # ARPA-H edge list: gene-disease associations extracted from proteomics literature (subtask 5.5),
+  # off-label utilisation found in claims data (subtask 7.1) and PSICHIC+ binding predictions
+  # (subtask 7.2).
   arpa:
-    version: "20261215"
+    version: "20261218"
 paths:
   # Upstream-source versioned
   raw:             ${dev_gcs_bucket}/data/01_RAW
